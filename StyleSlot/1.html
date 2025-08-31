@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StyleSlot - Book Your Style</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <style>
+    :root{
+      --bg:#0c0c0d; /* near-black */
+      --panel:#121214;
+      --muted:#1b1b1e;
+      --accent:#e50914; /* red */
+      --accent-2:#ff2d55; /* pink-red for hovers */
+      --text:#f5f5f7;
+      --subtext:#bdbdc2;
+      --ok:#22c55e;
+      --warn:#f59e0b;
+      --err:#ef4444;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+      --radius:20px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Poppins, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 500px at 10% -10%, rgba(229,9,20,.15), transparent),
+                  radial-gradient(900px 600px at 120% 20%, rgba(255,45,85,.12), transparent),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.5;
+    }
+    a{color:inherit; text-decoration:none}
+    img{max-width:100%; display:block}
+    .container{width:min(1200px, 92%); margin-inline:auto}
+    .btn{display:inline-flex; align-items:center; gap:.6rem; padding:.9rem 1.2rem; background:linear-gradient(135deg,var(--accent), var(--accent-2)); border:none; color:white; border-radius:999px; font-weight:700; cursor:pointer; box-shadow:var(--shadow); transition:transform .15s ease, filter .2s ease}
+    .btn:active{transform:translateY(1px)}
+    .btn.secondary{background:#222; border:1px solid #333}
+    .chip{display:inline-flex; align-items:center; gap:.5rem; padding:.4rem .8rem; border-radius:999px; border:1px solid #2a2a2e; background:#151518}
+    header{
+      position:sticky; top:0; z-index:50; backdrop-filter:saturate(180%) blur(10px);
+      background:linear-gradient(180deg, rgba(12,12,13,.9), rgba(12,12,13,.65));
+      border-bottom:1px solid #1b1b1e;
+    }
+    .nav{
+      display:flex; align-items:center; justify-content:space-between; padding:1rem 0;
+    }
+    .brand{display:flex; align-items:center; gap:.8rem}
+    .logo{width:44px; height:44px; border-radius:12px; background:conic-gradient(from 210deg, var(--accent), #991b1b, var(--accent-2)); display:grid; place-items:center; box-shadow:var(--shadow)}
+    .logo span{font-weight:800; color:white}
+    .navlinks{display:flex; gap:1.2rem; align-items:center}
+    .navlinks a{opacity:.9}
+    .hero{display:grid; grid-template-columns:1.2fr .8fr; gap:2rem; align-items:center; padding:4rem 0 2rem}
+    .hero h1{font-size:clamp(2rem, 4.5vw, 3.4rem); line-height:1.1; margin:.2rem 0 1rem}
+    .hero p{color:var(--subtext)}
+    .card{background:linear-gradient(180deg, #151518, #0f0f11); border:1px solid #212126; border-radius:var(--radius); box-shadow:var(--shadow)}
+    .card.pad{padding:1.2rem}
+    .grid{display:grid; gap:1rem}
+    .g-2{grid-template-columns:repeat(2,1fr)}
+    .g-3{grid-template-columns:repeat(3,1fr)}
+    .g-4{grid-template-columns:repeat(4,1fr)}
+    @media(max-width: 980px){
+      .hero{grid-template-columns:1fr}
+      .g-3, .g-4{grid-template-columns:repeat(2,1fr)}
+    }
+    @media(max-width: 640px){
+      .g-2, .g-3, .g-4{grid-template-columns:1fr}
+    }
+    .section{padding:2rem 0}
+    .section h2{font-size:1.6rem; margin:.2rem 0 1rem}
+    .muted{color:var(--subtext)}
+
+    /* Toggle pill */
+    .toggle{display:flex; background:#121216; padding:.4rem; border-radius:999px; border:1px solid #24242a; width:max-content}
+    .toggle button{padding:.6rem 1.1rem; border-radius:999px; border:none; background:transparent; color:var(--subtext); font-weight:600; cursor:pointer}
+    .toggle button.active{background:linear-gradient(180deg,#1d1d22,#131317); color:#fff}
+
+    /* Forms */
+    label{font-weight:600}
+    input[type="text"], input[type="date"], select{width:100%; padding:.8rem 1rem; background:#0e0e10; border:1px solid #22242a; border-radius:12px; color:#fff; outline:none}
+    .row{display:grid; grid-template-columns:1fr 1fr; gap:1rem}
+    @media(max-width:720px){.row{grid-template-columns:1fr}}
+
+    /* Service item */
+    .service{display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.9rem 1rem; border:1px solid #212126; border-radius:14px; background:#000000}
+    .service input{width:20px; height:20px}
+
+    /* Time slots */
+    .slots{display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:.6rem}
+    .slot{padding:.7rem 1rem; border:1px solid #0af7ff; background:#eeeefc; border-radius:12px; cursor:pointer; text-align:center; font-weight:600}
+    .slot.selected{outline:2px solid var(--accent); background:#1a1a1f}
+    .slot.disabled{opacity:.4; pointer-events:none}
+
+    /* Gallery */
+    .gallery{display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:10px}
+    .gallery img{border-radius:14px; aspect-ratio: 4/3; object-fit:cover; border:1px solid #202028}
+
+    /* Steps */
+    .steps{display:grid; grid-template-columns:repeat(4,1fr); gap:.6rem; margin:1rem 0}
+    .step{padding:.7rem; border-radius:12px; background:#121216; border:1px solid #24242a; text-align:center}
+    .step.active{border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset}
+
+    /* Summary */
+    .summary{position:sticky; top:90px}
+    .summary .line{display:flex; justify-content:space-between; margin:.25rem 0; color:var(--subtext)}
+    .summary .total{font-size:1.1rem; font-weight:800; color:#fff}
+
+    /* Footer */
+    footer{border-top:1px solid #1c1c20; padding:2rem 0; margin-top:2rem; color:var(--subtext)}
+
+    /* Floating action (popup) */
+    .fab{position:fixed; right:20px; bottom:20px; width:56px; height:56px; border-radius:50%; background:linear-gradient(145deg,var(--accent),var(--accent-2)); display:grid; place-items:center; color:#fff; cursor:pointer; box-shadow:var(--shadow); z-index:60}
+    .modal{position:fixed; inset:0; display:none; place-items:center; background:rgba(0,0,0,.6); z-index:70}
+    .modal .content{width:min(520px,92%); background:#111114; border:1px solid #26262c; border-radius:20px; padding:1rem 1.2rem}
+    .modal.show{display:grid}
+
+    /* Payment */
+    .pay-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:10px}
+    .pay{border:1px solid #232329; background:#121216; padding:1rem; border-radius:14px; cursor:pointer}
+    .pay.selected{outline:2px solid var(--accent)}
+
+    .badge{background:#15151a; border:1px solid #292932; padding:.25rem .6rem; border-radius:999px; font-size:.8rem}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="logo" aria-label="StyleSlot logo"><span>SS</span></div>
+        <div>
+          <strong style="font-size:1.2rem">StyleSlot</strong>
+          <div class="muted" style="font-size:.9rem">Book your style any</div>
+        </div>
+      </div>
+      <nav class="navlinks">
+        <a href="#book">Book</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#shops">Shops</a>
+        <a href="#payment">Payment</a>
+        <button class="btn" id="startBooking">Start Booking</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero container">
+      <div>
+        <div class="chip">🎯 Top-rated barbers in Gorakhpur</div>
+        <h1>Fast, clean, and stylish haircuts with easy online booking.</h1>
+        <p>Pick your branch, choose male or female styles, select services, and pay—done. Red & black theme with smooth animations for that premium feel.</p>
+        <div style="margin-top:1rem; display:flex; gap:.6rem">
+          <button class="btn" onclick="scrollToEl('#book')">Book Now</button>
+          <button class="btn secondary" onclick="scrollToEl('#gallery')">See Styles</button>
+        </div>
+        <div style="margin-top:1rem" class="muted">Open daily • 9:00–21:00 • Walk-ins welcome</div>
+      </div>
+      <div class="card pad">
+        <div class="grid g-2">
+          <div>
+            <label for="branch">Select Branch</label>
+            <select id="branch"></select>
+          </div>
+          <div>
+            <label>Gender</label>
+            <div class="toggle" role="tablist" aria-label="gender">
+              <button class="active" data-gender="male">Male</button>
+              <button data-gender="female">Female</button>
+            </div>
+          </div>
+        </div>
+        <div style="height:260px; margin-top:1rem; border-radius:14px; overflow:hidden; border:1px solid #24242a" class="mapWrapper">
+          <iframe id="map" width="100%" height="100%" style="border:0" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d14267.282!2d83.3732!3d26.7606!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39915c0b0b0b0b0b%3AGorakhpur!2sGorakhpur%2C%20Uttar%20Pradesh!5e0!3m2!1sen!2sin!4v1700000000000"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <section id="book" class="section container">
+      <h2>Book Your Appointment</h2>
+      <div class="steps">
+        <div class="step" data-step="1">1. Services</div>
+        <div class="step" data-step="2">2. Date & Time</div>
+        <div class="step" data-step="3">3. Details</div>
+        <div class="step" data-step="4">4. Payment</div>
+      </div>
+
+      <div class="grid g-3">
+        <div class="card pad" id="servicesCard">
+          <h3>Choose Services <span class="badge" id="genderBadge">Male</span></h3>
+          <p class="muted">Select one or more services:</p>
+          <div class="grid">
+            <div class="service"><div><strong>Basic Haircut</strong><div class="muted">30 mins</div></div><div>₹<span data-price="cut">149</span> <input type="checkbox" data-svc="Haircut"></div></div>
+            <div class="service"><div><strong>Beard Trim</strong><div class="muted">15 mins</div></div><div>₹<span data-price="beard">79</span> <input type="checkbox" data-svc="Beard Trim"></div></div>
+            <div class="service"><div><strong>Shave</strong><div class="muted">20 mins</div></div><div>₹<span data-price="shave">99</span> <input type="checkbox" data-svc="Shave"></div></div>
+            <div class="service female"><div><strong>Hair Spa</strong><div class="muted">45 mins</div></div><div>₹<span data-price="spa">299</span> <input type="checkbox" data-svc="Hair Spa"></div></div>
+            <div class="service female"><div><strong>Layer Cut</strong><div class="muted">40 mins</div></div><div>₹<span data-price="layer">349</span> <input type="checkbox" data-svc="Layer Cut"></div></div>
+            <div class="service female"><div><strong>Threading</strong><div class="muted">15 mins</div></div><div>₹<span data-price="thread">69</span> <input type="checkbox" data-svc="Threading"></div></div>
+          </div>
+        </div>
+
+        <div class="card pad" id="datetimeCard">
+          <h3>Date & Time</h3>
+          <div class="row">
+            <div>
+              <label for="date">Pick a date</label>
+              <input type="date" id="date" />
+            </div>
+            <div>
+              <label>Choose a time slot</label>
+              <div class="slots" id="slots"></div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="card pad summary" id="summary">
+          <h3>Booking Summary</h3>
+          <div class="line"><span>Branch</span><span id="sumBranch">—</span></div>
+          <div class="line"><span>Gender</span><span id="sumGender">Male</span></div>
+          <div class="line"><span>Services</span><span id="sumServices">—</span></div>
+          <div class="line"><span>Date</span><span id="sumDate">—</span></div>
+          <div class="line"><span>Time</span><span id="sumTime">—</span></div>
+          <hr style="border-color:#222; margin: .6rem 0" />
+          <div class="line"><span>Subtotal</span><span>₹<span id="subtotal">0</span></span></div>
+          <div class="line"><span>GST (18%)</span><span>₹<span id="tax">0</span></span></div>
+          <div class="line total"><span>Total</span><span>₹<span id="total">0</span></span></div>
+          <button class="btn" style="width:100%; margin-top:.8rem" id="toDetails">Continue</button>
+        </aside>
+      </div>
+
+      <div class="grid g-3" style="margin-top:1rem">
+        <div class="card pad" id="detailsCard">
+          <h3>Your Details</h3>
+          <div class="row">
+            <div>
+              <label>Name</label>
+              <input type="text" id="name" placeholder="Full name" />
+            </div>
+            <div>
+              <label>Phone</label>
+              <input type="text" id="phone" placeholder="10-digit number" />
+            </div>
+          </div>
+          <div class="row" style="margin-top: .8rem">
+            <div>
+              <label>Notes (optional)</label>
+              <input type="text" id="notes" placeholder="Any preference?" />
+            </div>
+            <div>
+              <label>Coupon</label>
+              <input type="text" id="coupon" placeholder="Enter code (e.g., STYLE10)" />
+            </div>
+          </div>
+          <button class="btn" style="margin-top:1rem" id="applyCoupon">Apply Coupon</button>
+        </div>
+
+        <div class="card pad" id="payment">
+          <h3>Payment</h3>
+          <p class="muted">Select a payment method. You’ll be charged only after confirmation.</p>
+          <div class="pay-grid" id="payGrid">
+            <div class="pay" data-pay="upi">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 12h18" stroke="currentColor" stroke-width="2"/><path d="M7 7l-4 5 4 5" stroke="currentColor" stroke-width="2"/></svg>
+              <strong>UPI</strong>
+              <div class="muted">GPay / PhonePe / Paytm</div>
+            </div>
+            <div class="pay" data-pay="card">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" stroke="currentColor" stroke-width="2"/><rect x="4" y="9" width="16" height="2" fill="currentColor"/></svg>
+              <strong>Card</strong>
+              <div class="muted">Visa / Master / RuPay</div>
+            </div>
+            <div class="pay" data-pay="netbanking">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none"><path d="M12 3l9 6v2H3V9l9-6z" stroke="currentColor" stroke-width="2"/><path d="M4 11h16v8H4z" stroke="currentColor" stroke-width="2"/></svg>
+              <strong>Net Banking</strong>
+              <div class="muted">All major banks</div>
+            </div>
+            <div class="pay" data-pay="cod">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none"><path d="M3 6h18v12H3z" stroke="currentColor" stroke-width="2"/><path d="M7 18v-4h10v4" stroke="currentColor" stroke-width="2"/></svg>
+              <strong>Pay at Shop</strong>
+              <div class="muted">Reserve now, pay there</div>
+            </div>
+          </div>
+          <button class="btn" style="width:100%; margin-top:1rem" id="confirmPay">Confirm & Pay</button>
+          <div id="paymentNote" class="muted" style="margin-top:.6rem; display:none">Redirecting to secure payment… (demo)</div>
+        </div>
+
+        <div class="card pad" id="receipt">
+          <h3>Receipt</h3>
+          <p class="muted">This is a demo receipt preview. In production you’d email/SMS this.</p>
+          <div id="receiptBody">—</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="gallery" class="section container">
+      <h2>Hairstyle Gallery</h2>
+      <p class="muted">Popular male & female styles. Pick inspiration and tell your barber!</p>
+      <div class="gallery">
+        <img src="\1.1.jpeg" alt="Fade haircut"/>
+        <img src="\1.2.jpeg" alt="Beard grooming"/>
+        <img src="\1.3.jpeg" alt="Classic cut"/>
+        <img src="\1.4.jpeg" alt="Braids"/>
+        <img src="\1.5.jpeg" alt="Salon female"/>
+        <img src="\1.6.jpeg" alt="Hair color"/>
+        <img src="\1.6.jpeg" alt="Hair color"/>
+        <img src="\1.6.jpeg" alt="Hair color"/>
+        <img src="\1.6.jpeg" alt="Hair color"/>
+        <img src="\1.6.jpeg" alt="Hair color"/>
+      </div>
+    </section>
+
+    <section id="shops" class="section container">
+      <h2>Our 10 Branches in Gorakhpur</h2>
+      <div class="grid g-2">
+        <div class="card pad">
+          <ol id="branchList" style="padding-left:1rem; line-height:1.9"></ol>
+        </div>
+        <div class="card pad">
+          <h3>Opening Hours</h3>
+          <ul class="muted" style="list-style:none; padding:0; line-height:1.9">
+            <li>Mon–Fri: 9:00 AM – 9:00 PM</li>
+            <li>Sat: 9:00 AM – 9:00 PM</li>
+            <li>Sun: 10:00 AM – 6:00 PM</li>
+          </ul>
+          <p class="muted">Call your branch for queue status. Walk-ins welcome!</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <div style="display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap">
+      <div class="muted">© <span id="year"></span> StyleSlot • All rights reserved.</div>
+      <div>
+        <span class="chip">🔒 Secure Checkout</span>
+        <span class="chip">🪪 Verified Barbers</span>
+        <span class="chip">⚡ Instant Confirmation</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Help Button / Popup -->
+  <button class="fab" id="helpFab" title="Help / Offers">?
+  </button>
+  <div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="content">
+      <div style="display:flex; justify-content:space-between; align-items:center">
+        <h3 id="helpTitle">Need help?</h3>
+        <button class="btn secondary" id="closeHelp">Close</button>
+      </div>
+      <p class="muted">Chat with us on WhatsApp (+91-90000 00000) or apply coupon <strong>STYLE10</strong> for 10% off.</p>
+    </div>
+  </div>
+
+  <script>
+    // ==== Data ====
+    const branches = [
+      {name:'StyleSlot – Golghar', map:'https://www.google.com/maps?q=Golghar%2C+Gorakhpur&output=embed'},
+      {name:'StyleSlot – Civil Lines', map:'https://www.google.com/maps?q=Civil+Lines%2C+Gorakhpur&output=embed'},
+      {name:'StyleSlot – Gorakhnath', map:'https://www.google.com/maps?q=Gorakhnath%2C+Gorakhpur&output=embed'},
+      {name:'StyleSlot – Betiahata', map:'https://www.google.com/maps?q=Betiahata%2C+Gorakhpur&output=embed'},
+      {name:'StyleSlot – Asuran', map:'https://www.google.com/maps?q=Asuran%2C+Gorakhpur&output=embed'},
+      {name:'StyleSlot – Medical College Rd', map:'https://www.google.com/maps?q=BRD+Medical+College%2C+Gorakhpur&output=embed'},
+      {name:'StyleSlot – University Road', map:'https://www.google.com/maps?q=University+Road%2C+Gorakhpur&output=embed'},
+      {name:'StyleSlot – Rapti Nagar', map:'https://www.google.com/maps?q=Rapti+Nagar%2C+Gorakhpur&output=embed'},
+      {name:'StyleSlot – Basharatpur', map:'https://www.google.com/maps?q=Basharatpur%2C+Gorakhpur&output=embed'},
+      {name:'StyleSlot – Mohaddipur', map:'https://www.google.com/maps?q=Mohaddipur%2C+Gorakhpur&output=embed'},
+    ];
+
+    const basePrices = {
+      male: { cut:149, beard:79, shave:99 },
+      female: { cut:199, beard:0, shave:0, spa:299, layer:349, thread:69 }
+    };
+
+    const timeSlots= [
+      '09:00','09:30','10:00','10:30','11:00','11:30',
+      '12:00','12:30','13:00','13:30','14:00','14:30',
+      '15:00','15:30','16:00','16:30','17:00','17:30','18:00','18:30','19:00','19:30','20:00'
+    ];
+
+    // ==== Elements ====
+    const branchSelect = document.getElementById('branch');
+    const mapFrame = document.getElementById('map');
+    const branchList = document.getElementById('branchList');
+    const genderButtons = document.querySelectorAll('.toggle button');
+    const genderBadge = document.getElementById('genderBadge');
+    const servicesCard = document.getElementById('servicesCard');
+    const slotsWrap = document.getElementById('slots');
+    const dateInput = document.getElementById('date');
+
+    const sumBranch = document.getElementById('sumBranch');
+    const sumGender = document.getElementById('sumGender');
+    const sumServices = document.getElementById('sumServices');
+    const sumDate = document.getElementById('sumDate');
+    const sumTime = document.getElementById('sumTime');
+    const subtotalEl = document.getElementById('subtotal');
+    const taxEl = document.getElementById('tax');
+    const totalEl = document.getElementById('total');
+
+    const toDetailsBtn = document.getElementById('toDetails');
+    const nameEl = document.getElementById('name');
+    const phoneEl = document.getElementById('phone');
+    const couponEl = document.getElementById('coupon');
+    const applyCouponBtn = document.getElementById('applyCoupon');
+
+    const payGrid = document.getElementById('payGrid');
+    const confirmPay = document.getElementById('confirmPay');
+    const paymentNote = document.getElementById('paymentNote');
+
+    const receiptBody = document.getElementById('receiptBody');
+
+    const steps = document.querySelectorAll('.step');
+
+    // ==== Utils ====
+    const state = {
+      branch: null,
+      gender: 'male',
+      services: [],
+      date: '',
+      time: '',
+      coupon: null,
+      payMethod: null,
+    };
+
+    function setStep(n){
+      steps.forEach(s=>s.classList.toggle('active', s.dataset.step==n));
+    }
+
+    function scrollToEl(sel){ document.querySelector(sel).scrollIntoView({behavior:'smooth'}); }
+    window.scrollToEl = scrollToEl;
+
+    function inIN(x){ return x.toLocaleString('en-IN'); }
+
+    function updateMap(){ if(state.branch) mapFrame.src = state.branch.map; }
+
+    function renderSlots(){
+      slotsWrap.innerHTML = '';
+      timeSlots.forEach(t=>{
+        const btn = document.createElement('button');
+        btn.className = 'slot';
+        btn.textContent = t;
+        btn.addEventListener('click', ()=>{
+          document.querySelectorAll('.slot').forEach(s=>s.classList.remove('selected'));
+          btn.classList.add('selected');
+          state.time = t; sumTime.textContent = t;
+          setStep(3);
+        });
+        slotsWrap.appendChild(btn);
+      });
+    }
+
+    function updatePrices(){
+      const p = basePrices[state.gender];
+      document.querySelectorAll('[data-price]')?.forEach(el=>{
+        const key = el.getAttribute('data-price');
+        if(p[key]!==undefined){ el.textContent = p[key]; }
+      });
+      // Hide female-only items when male is selected
+      document.querySelectorAll('.service.female').forEach(svc=>{
+        svc.style.display = state.gender==='female' ? 'flex' : 'none';
+        const cb = svc.querySelector('input[type="checkbox"]');
+        if(state.gender==='male'){ cb.checked=false; state.services = state.services.filter(x=>x!==cb.dataset.svc); }
+      });
+      renderSummary();
+    }
+
+    function renderSummary(){
+      sumBranch.textContent = state.branch? state.branch.name : '—';
+      sumGender.textContent = state.gender[0].toUpperCase()+state.gender.slice(1);
+      sumServices.textContent = state.services.length? state.services.join(', ') : '—';
+      sumDate.textContent = state.date || '—';
+      sumTime.textContent = state.time || '—';
+      let sub=0;
+      state.services.forEach(s=>{
+        // map label to price key
+        const map={
+          'Haircut':'cut','Beard Trim':'beard','Shave':'shave','Hair Spa':'spa','Layer Cut':'layer','Threading':'thread'
+        };
+        const key = map[s];
+        const p = basePrices[state.gender][key]||0;
+        sub+=p;
+      });
+      // coupon 10% off for STYLE10
+      let discount=0;
+      if(state.coupon==='STYLE10') discount = sub*0.10;
+      sub = Math.max(0, sub - discount);
+      const tax = Math.round(sub*0.18);
+      const total = sub + tax;
+      subtotalEl.textContent = inIN(Math.round(sub));
+      taxEl.textContent = inIN(tax);
+      totalEl.textContent = inIN(total);
+    }
+
+    // ==== Init ====
+    function init(){
+      // Branch select & list
+      branches.forEach((b,i)=>{
+        const opt = document.createElement('option');
+        opt.value = i; opt.textContent = b.name; branchSelect.appendChild(opt);
+        const li = document.createElement('li'); li.textContent = b.name; branchList.appendChild(li);
+      });
+      state.branch = branches[0]; branchSelect.value = 0; updateMap(); renderSlots(); updatePrices();
+      // date min today
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth()+1).padStart(2,'0');
+      const dd = String(today.getDate()).padStart(2,'0');
+      dateInput.min = `${yyyy}-${mm}-${dd}`;
+      dateInput.addEventListener('change', ()=>{ state.date = dateInput.value; sumDate.textContent = state.date; setStep(2); });
+
+      // gender toggle
+      genderButtons.forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          genderButtons.forEach(b=>b.classList.remove('active'));
+          btn.classList.add('active');
+          state.gender = btn.dataset.gender;
+          genderBadge.textContent = state.gender[0].toUpperCase()+state.gender.slice(1);
+          updatePrices();
+        });
+      });
+
+      // services
+      servicesCard.querySelectorAll('input[type="checkbox"]').forEach(cb=>{
+        cb.addEventListener('change', ()=>{
+          if(cb.checked) state.services.push(cb.dataset.svc);
+          else state.services = state.services.filter(x=>x!==cb.dataset.svc);
+          renderSummary();
+        });
+      });
+
+      // branch select changes map
+      branchSelect.addEventListener('change', ()=>{
+        state.branch = branches[Number(branchSelect.value)];
+        updateMap(); renderSummary();
+      });
+
+      // go to details
+      toDetailsBtn.addEventListener('click', ()=>{
+        if(!state.services.length) return alert('Please select at least one service.');
+        if(!state.date) return alert('Please pick a date.');
+        if(!state.time) return alert('Please choose a time slot.');
+        setStep(3); scrollToEl('#detailsCard');
+      });
+
+      // coupon
+      applyCouponBtn.addEventListener('click', ()=>{
+        const code = couponEl.value.trim().toUpperCase();
+        if(!code) return alert('Enter a coupon code');
+        if(code==='STYLE10'){ state.coupon = code; alert('Coupon applied: 10% off'); }
+        else { state.coupon=null; alert('Invalid coupon'); }
+        renderSummary();
+      });
+
+      // payment select
+      payGrid.addEventListener('click', (e)=>{
+        const card = e.target.closest('.pay'); if(!card) return;
+        document.querySelectorAll('.pay').forEach(p=>p.classList.remove('selected'));
+        card.classList.add('selected'); state.payMethod = card.dataset.pay; setStep(4);
+      });
+
+      // confirm pay
+      confirmPay.addEventListener('click', ()=>{
+        if(!state.payMethod) return alert('Please select a payment method.');
+        if(!nameEl.value || !phoneEl.value) return alert('Enter name & phone.');
+        paymentNote.style.display = 'block';
+        // demo: render receipt
+        const total = totalEl.textContent;
+        receiptBody.innerHTML = `
+          <div class="grid">
+            <div><strong>Name:</strong> ${nameEl.value}</div>
+            <div><strong>Phone:</strong> ${phoneEl.value}</div>
+            <div><strong>Branch:</strong> ${state.branch.name}</div>
+            <div><strong>Gender:</strong> ${state.gender}</div>
+            <div><strong>Services:</strong> ${state.services.join(', ')}</div>
+            <div><strong>Date & Time:</strong> ${state.date} ${state.time}</div>
+            <div><strong>Payment:</strong> ${state.payMethod.toUpperCase()}</div>
+            <div class="total"><strong>Total Paid:</strong> ₹${total}</div>
+          </div>`;
+        alert('Payment demo complete! Booking confirmed.');
+      });
+
+      // FAB popup
+      const fab = document.getElementById('helpFab');
+      const modal = document.getElementById('helpModal');
+      const closeHelp = document.getElementById('closeHelp');
+      fab.addEventListener('click', ()=> modal.classList.add('show'));
+      closeHelp.addEventListener('click', ()=> modal.classList.remove('show'));
+      modal.addEventListener('click', (e)=>{ if(e.target===modal) modal.classList.remove('show'); });
+
+      // footer year
+      document.getElementById('year').textContent = new Date().getFullYear();
+
+      // GSAP animations
+      window.addEventListener('load', ()=>{
+        gsap.from('header .brand', {y:-30, opacity:0, duration:.6});
+        gsap.from('.hero h1', {y:20, opacity:0, duration:.6, delay:.2});
+        gsap.from('.hero .card', {y:30, opacity:0, duration:.6, delay:.3});
+        gsap.utils.toArray('.section h2').forEach((el)=>{
+          gsap.from(el, {scrollTrigger:{trigger:el, start:'top 90%'}, y:20, opacity:0, duration:.5});
+        });
+        gsap.utils.toArray('.card').forEach((el)=>{
+          gsap.from(el, {scrollTrigger:{trigger:el, start:'top 90%'}, y:16, opacity:0, duration:.4});
+        });
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+
+    // smooth start booking
+    document.getElementById('startBooking').addEventListener('click', ()=>scrollToEl('#book'));
+  </script>
+</body>
+</html>
